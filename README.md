@@ -3,9 +3,10 @@
 [![Android](https://img.shields.io/badge/Platform-Android-green.svg?style=flat&logo=android)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Language-Kotlin_2.2.10-purple.svg?style=flat&logo=kotlin)](https://kotlinlang.org)
 [![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4.svg?style=flat&logo=jetpackcompose)](https://developer.android.com/jetpack/compose)
-[![Material 3](https://img.shields.io/badge/Design-Material%203-757575.svg?style=flat&logo=materialdesign)](https://m3.material.io)[![Architecture](https://img.shields.io/badge/Architecture-MVVM_--_UDF_--_Clean-blue.svg?style=flat)](https://developer.android.com/topic/architecture)
+[![Material 3](https://img.shields.io/badge/Design-Material%203-757575.svg?style=flat&logo=materialdesign)](https://m3.material.io)
+[![Architecture](https://img.shields.io/badge/Architecture-MVVM_--_UDF_--_Clean-blue.svg?style=flat)](https://developer.android.com/topic/architecture)
 
-Repository ini berisi proyek **Student Profile Manager** untuk mata kuliah **Mobile Programming (Semester 7)**. Aplikasi ini dibangun menerapkan **Unidirectional Data Flow (UDF)**, **StateFlow**, **Sealed Interface Events**, **Type-Safe Navigation 2.8+**, **Stateless UI Decoupling**, serta **Unit Test Suite** (Validator & ViewModel).
+Repository ini berisi proyek **Student Profile Manager** untuk mata kuliah **Mobile Programming (Semester 7)**. Pada **Tugas Pertemuan 8: Remote Data Challenge**, aplikasi dikembangkan untuk mengambil data dari **REST API** menggunakan **Retrofit** dan **Gson Converter**, melengkapi penyimpanan lokal **Room Database** dan **Preferences DataStore** dari pertemuan sebelumnya.
 
 ---
 
@@ -18,76 +19,41 @@ Repository ini berisi proyek **Student Profile Manager** untuk mata kuliah **Mob
 
 ---
 
-## Fitur Utama & Layar Aplikasi
+## Fitur Utama Pertemuan 8 (REST API & Retrofit)
 
-Aplikasi dibangun dengan arsitektur **UDF (Unidirectional Data Flow)** di mana layar UI bersifat **Stateless** dan terhubung melalui *Route Containers*:
+Selain fitur CRUD lokal (Room) dan pengaturan tema/urutan (DataStore) dari Pertemuan 7, fokus Pertemuan 8 mencakup pengambilan data jarak jauh dari REST API publik **JSONPlaceholder** (`https://jsonplaceholder.typicode.com/`):
 
-### 1. Layar Daftar Mahasiswa (`StudentListScreen` & `StudentListRouteContent`)
-- **State-Driven List**: Menampilkan daftar 8 mahasiswa simulasi (`StudentSeed`).
-- **Pencarian Real-time**: Filter pencarian nama/NIM yang memicu `StudentEvent.SearchChanged`.
-- **Stateless Screen**: Menerima `StudentListUiState` dan mentransmisikan callback interaksi ke ViewModel.
-
-### 2. Layar Detail Mahasiswa (`StudentDetailScreen` & `StudentDetailRouteContent`)
-- **Single Source of Truth**: Menampilkan rincian data mahasiswa berdasarkan ID unik via `StudentDetailUiState`.
-- **Navigasi Edit & Kembali**: Menghubungkan pengguna ke form edit tanpa duplikasi state.
-
-### 3. Layar Form Tambah & Edit (`StudentFormScreen` & `StudentFormRouteContent`)
-- **Session Key Draft Retention**: Menggunakan ID `NavBackStackEntry` sebagai `sessionKey` agar data form tidak ter-reset saat layar dirotasi.
-- **Validasi Terpusat**: Semua validasi (Nama, NIM 10-digit, Regex Email, Jangkauan Semester, & **NIM Unik**) diproses penuh di ViewModel.
-- **Sealed Event Handling**: Aksi form diproses via `StudentEvent` dan mengembalikan `StudentEventResult` (`Saved` / `Message` / `None`).
+1. **Daftar Data Remote (`LazyColumn`)**:
+   - Mengambil minimal 10 data dari endpoint `GET /users` (mengembalikan 10 data user).
+   - Menampilkan daftar item menggunakan `LazyColumn` dengan `key` unik per ID.
+2. **Manajemen State UI (`UiState`)**:
+   - **Loading**: Menampilkan indikator progres saat permintaan jaringan berlangsung.
+   - **Success**: Menampilkan daftar data dari API.
+   - **Empty**: Menampilkan informasi ketika respons API kosong.
+   - **Error**: Menampilkan pesan kesalahan yang jelas tanpa membuat aplikasi berhenti paksa (*crash*) saat koneksi gagal atau endpoint salah.
+   - **Retry**: Menyediakan tombol muat ulang untuk mencoba permintaan ulang saat koneksi kembali tersedia.
+3. **Layar Detail Berdasarkan ID**:
+   - Mengambil detail user berdasarkan ID melalui endpoint `GET /users/{id}`.
+   - Menampilkan informasi lengkap (nama, username, email, telepon, website, alamat, dan perusahaan) serta mendukung state Loading, Error, dan Retry.
 
 ---
 
-## Arsitektur & Unidirectional Data Flow (UDF)
+## Arsitektur Data Layer
 
 ```text
-               +----------------------------------+
-               |          User Interaction        |
-               +----------------------------------+
-                                |  (StudentEvent)
-                                v
-                       +------------------+
-                       | StudentViewModel |
-                       +------------------+
-                                |  (StateFlow<StudentUiState>)
-                                v
-                     +----------------------+
-                     | Route Containers     |
-                     | (StudentRoutes.kt)   |
-                     +----------------------+
-                                |  (UiState & Callbacks)
-                                v
-                     +----------------------+
-                     | Stateless Screens    |
-                     | (List, Detail, Form) |
-                     +----------------------+
+Compose UI (LazyColumn, Detail Screen, Loading/Empty/Error/Retry)
+   |  event / ^ state (collectAsStateWithLifecycle)
+ViewModel (StateFlow<UiState>)
+   |
+Repository
+   ├── Remote Data Source (Retrofit + Gson Converter) -> JSONPlaceholder REST API
+   └── Local Data Source (Room Database + Preferences DataStore)
 ```
 
-1. **Immutable UI State (`StudentUiState.kt`)**: Satu sumber kebenaran (*single source of truth*) untuk seluruh aplikasi (`StudentUiState`, `StudentFormUiState`, `StudentListUiState`, `StudentDetailUiState`).
-2. **Sealed Events & Results**: Seluruh aksi UI menggunakan `StudentEvent` dan dikelola terpusat oleh `StudentViewModel.onEvent()`.
-3. **Stateless UI Decoupling**: Layar UI (`StudentListScreen`, `StudentDetailScreen`, `StudentFormScreen`) 100% *stateless*, tidak bergantung pada instance `ViewModel`.
-
----
-
-## Unit Test Suite (`app/src/test/`)
-
-Aplikasi dilengkapi dengan **13 Unit Test** yang lulus 100%:
-
-* **`StudentValidatorTest.kt`** (5 Tests):
-  - Validasi batas nama min 3 karakter.
-  - Validasi NIM 10-digit angka.
-  - Validasi format email Regex.
-  - Validasi jangkauan semester (1-14).
-  - Validasi penolakan NIM ganda.
-* **`StudentViewModelTest.kt`** (8 Tests):
-  - Ketersediaan 8 mahasiswa awal.
-  - Perubahan `searchQuery` pada immutable state.
-  - Retensi draft form saat rotasi (*sessionKey*).
-  - Penambahan mahasiswa baru secara sukses.
-  - Penolakan NIM tidak valid.
-  - Fitur Reset yang mengembalikan nilai asli.
-  - Penanganan ID mahasiswa yang tidak terdaftar.
-  - Verifikasi imutabilitas snapshot state.
+1. **DTO & Retrofit Service**: DTO memetakan struktur JSON ke Kotlin data class; interface Retrofit mendeklarasikan endpoint `@GET("users")` dan `@GET("users/{id}")` menggunakan `suspend fun`.
+2. **Network Client**: Instance Retrofit dikonfigurasi dengan `BASE_URL` berakhiran `/` dan `GsonConverterFactory`.
+3. **Repository**: Menjadi satu-satunya entry point data layer agar ViewModel tidak bergantung langsung pada detail HTTP atau Retrofit builder.
+4. **ViewModel & StateFlow**: Menjalankan pemanggilan `Repository` di dalam `viewModelScope` dengan blok `try-catch` untuk memetakan hasil ke `Loading`, `Success`, `Empty`, atau `Error`.
 
 ---
 
@@ -95,77 +61,47 @@ Aplikasi dilengkapi dengan **13 Unit Test** yang lulus 100%:
 
 | Komponen | Versi / Spesifikasi |
 | :--- | :--- |
-| **Bahasa Pemrograman** | Kotlin 2.2.10 |
+| **Bahasa Pemrograman** | Kotlin `2.2.10` |
 | **UI Framework** | Jetpack Compose (BOM `2026.02.01`) |
 | **Design System** | Material Design 3 (`androidx.compose.material3`) |
-| **Arsitektur UI** | UDF + Stateless Composables + Route Containers |
-| **Navigasi** | Navigation Compose 2.8+ Type-Safe (`AppRoutes.kt`) |
-| **State Management** | StateFlow, `rememberSaveable`, ViewModel activity-scoped |
-| **Testing** | JUnit 4 (`StudentValidatorTest` & `StudentViewModelTest`) |
+| **Arsitektur Aplikasi** | MVVM + UDF + Repository |
+| **Networking (P8)** | Retrofit `3.0.0`, Converter Gson `3.0.0` |
+| **Endpoint Latihan** | JSONPlaceholder (`https://jsonplaceholder.typicode.com/`) |
+| **Navigasi** | Navigation Compose `2.9.8` Type-Safe (`AppRoutes.kt`, `AppNavHost.kt`) |
+| **State Management** | ViewModel, StateFlow, `collectAsStateWithLifecycle()` |
+| **Database Lokal** | Room `2.8.5` + KSP `2.1.20-1.0.31` |
+| **Preferensi Pengguna** | Preferences DataStore `1.2.1` |
+| **Testing** | JUnit `4.13.2` dan Android Instrumented Test |
 | **Compile / Target SDK** | API Level 37 |
 | **Minimum SDK** | API Level 24 (Android 7.0 Nougat) |
-| **Gradle / AGP** | Gradle 9.6.0 / AGP 9.4.1 |
+| **Gradle / AGP** | Gradle `9.8.0` / AGP `9.4.1` |
 
 ---
 
-## Struktur Proyek
+## Cara Menjalankan & Skenario Pengujian (Pertemuan 8)
 
-```text
-0112523013_FachriReyhan_Project1/
-├── app/src/main/java/com/example/a0112523013_fachrireyhan_p1/
-│   ├── data/
-│   │   └── Student.kt              # Data Model & StudentSeed (8 profil)
-│   ├── navigation/
-│   │   └── AppRoutes.kt            # Type-safe Navigation Routes & NavHost
-│   ├── state/
-│   │   └── StudentUiState.kt       # Immutable UI States, StudentEvent, & StudentEventResult
-│   ├── validation/
-│   │   └── StudentValidator.kt     # Pure validation functions
-│   ├── viewmodel/
-│   │   └── StudentViewModel.kt     # ViewModel UDF Event Handler & StateFlow
-│   ├── ui/
-│   │   ├── ProfileComponents.kt    # Reusable Stateless UI Components
-│   │   ├── StudentListScreen.kt    # Stateless List Screen
-│   │   ├── StudentDetailScreen.kt  # Stateless Detail Screen
-│   │   ├── StudentFormScreen.kt    # Stateless Form Screen
-│   │   └── route/
-│   │       └── StudentRoutes.kt    # Route Containers (ViewModel-to-Screen Bridge)
-│   ├── ui/theme/                   # Color, Theme, & Typography
-│   └── MainActivity.kt             # Entry Point Host App
-├── app/src/test/java/com/example/a0112523013_fachrireyhan_p1/
-│   ├── StudentValidatorTest.kt     # Unit Test Suite untuk fungsi validasi
-│   └── StudentViewModelTest.kt     # Unit Test Suite untuk ViewModel & UDF Event
-├── ENVIRONMENT.md                  # Dokumentasi Lingkungan Pengembangan
-└── README.md                       # Dokumentasi Utama Repository
-```
-
----
-
-## Cara Menjalankan Proyek & Unit Test
-
-1. **Clone Repository**:
+1. **Clone dan Buka Proyek**:
    ```bash
-   git clone https://github.com/username/0112523013_FachriReyhan_Project1.git
+   git clone https://github.com/Patcriwww/Project_AndroidStudio_FachriReyhan_0112523013.git 0112523013_FachriReyhan_Project1
    cd 0112523013_FachriReyhan_Project1
    ```
+   Buka di Android Studio dan jalankan **Sync Project with Gradle Files**.
 
-2. **Buka Proyek di Android Studio**:
-   - Buka **Android Studio** (Ladybug / Jellyfish / Meerkat atau versi 2024.1+).
-   - Pilih **Open** dan arahkan ke folder proyek ini.
-   - Tunggu hingga proses **Gradle Sync** selesai.
+2. **Jalankan Aplikasi & Unit Test**:
+   ```bash
+   ./gradlew test
+   ./gradlew assembleDebug
+   ```
 
-3. **Jalankan Aplikasi**:
-   - Hubungkan perangkat fisik via USB Debugging atau pilih Android Emulator (Minimal API 24).
-   - Klik tombol **Run 'app'** (`Shift + F10`).
-
-4. **Menjalankan Seluruh Unit Test**:
-   - Jalankan perintah berikut di Terminal:
-     ```bash
-     ./gradlew test
-     ```
+3. **Skenario Pengujian Wajib (Emulator / Perangkat)**:
+   - **Normal**: Buka layar data remote dengan koneksi internet aktif; pastikan minimal 10 data tampil dan detail per ID dapat dibuka.
+   - **Tanpa Internet (Offline)**: Nonaktifkan Wi-Fi dan data seluler (atau aktifkan Airplane Mode), lalu muat ulang data; pastikan aplikasi tidak crash dan menampilkan state Error.
+   - **Endpoint Salah**: Uji dengan path endpoint yang tidak valid; pastikan aplikasi menangani HTTP error dengan menampilkan state Error.
+   - **Retry**: Aktifkan kembali koneksi internet, tekan tombol Retry, dan pastikan data termuat kembali.
+   - **Rotasi Layar**: Ubah orientasi layar dan pastikan state UI tetap dipertahankan oleh ViewModel.
 
 ---
 
 ## Catatan Tambahan
 
-Dokumen lengkap mengenai spesifikasi lingkungan pengembangan (*development environment*), pustaka dependencies, dan perintah CLI Gradle dapat dilihat pada file **[ENVIRONMENT.md](ENVIRONMENT.md)**.
+Detail konfigurasi build, daftar dependency, dan perintah CLI Gradle tersedia pada **[ENVIRONMENT.md](ENVIRONMENT.md)**.
