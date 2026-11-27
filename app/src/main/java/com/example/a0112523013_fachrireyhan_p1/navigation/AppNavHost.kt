@@ -5,6 +5,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.example.a0112523013_fachrireyhan_p1.ui.route.RemoteUserDetailRouteContent
+import com.example.a0112523013_fachrireyhan_p1.ui.route.RemoteUserListRouteContent
 import com.example.a0112523013_fachrireyhan_p1.ui.route.StudentDetailRouteContent
 import com.example.a0112523013_fachrireyhan_p1.ui.route.StudentFormRouteContent
 import com.example.a0112523013_fachrireyhan_p1.ui.route.StudentListRouteContent
@@ -23,7 +25,8 @@ fun StudentAppNavHost(
                 model = model,
                 onStudentClick = { id -> navController.navigate(StudentDetailRoute(id)) },
                 onAddClick = { navController.navigate(StudentFormRoute()) },
-                onSettingsClick = { navController.navigate(StudentSettingsRoute) }
+                onSettingsClick = { navController.navigate(StudentSettingsRoute) },
+                onRemoteUsersClick = { navController.navigate(RemoteUserListRoute) }
             )
         }
         composable<StudentDetailRoute> { entry ->
@@ -57,6 +60,19 @@ fun StudentAppNavHost(
         composable<StudentSettingsRoute> {
             StudentSettingsRouteContent(
                 model = model,
+                onBack = { navController.popBackStack() }
+            )
+        }
+        composable<RemoteUserListRoute> {
+            RemoteUserListRouteContent(
+                onUserClick = { id -> navController.navigate(RemoteUserDetailRoute(id)) },
+                onBack = { navController.popBackStack() }
+            )
+        }
+        composable<RemoteUserDetailRoute> { entry ->
+            val userId = entry.toRoute<RemoteUserDetailRoute>().userId
+            RemoteUserDetailRouteContent(
+                userId = userId,
                 onBack = { navController.popBackStack() }
             )
         }

@@ -8,7 +8,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.a0112523013_fachrireyhan_p1.data.Student
@@ -22,13 +21,17 @@ fun StudentListScreen(
     onSearchChanged: (String) -> Unit,
     onStudentClick: (Int) -> Unit,
     onAddClick: () -> Unit,
-    onSettingsClick: () -> Unit
+    onSettingsClick: () -> Unit,
+    onRemoteUsersClick: () -> Unit
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = { CenterAlignedTopAppBar(
             title = { Text("Daftar Mahasiswa") },
-            actions = { TextButton(onClick = onSettingsClick) { Text("Pengaturan") } }
+            actions = {
+                TextButton(onClick = onRemoteUsersClick) { Text("Remote") }
+                TextButton(onClick = onSettingsClick) { Text("Pengaturan") }
+            }
         ) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
@@ -108,3 +111,6 @@ private fun StudentListItem(student: Student, onClick: () -> Unit) {
         }
     }
 }
+
+
+

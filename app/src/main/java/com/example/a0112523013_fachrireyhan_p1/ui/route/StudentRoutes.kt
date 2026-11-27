@@ -29,7 +29,8 @@ fun StudentListRouteContent(
     model: StudentViewModel,
     onStudentClick: (Int) -> Unit,
     onAddClick: () -> Unit,
-    onSettingsClick: () -> Unit
+    onSettingsClick: () -> Unit,
+    onRemoteUsersClick: () -> Unit
 ) {
     val state by model.uiState.collectAsStateWithLifecycle()
     if (state.loading) {
@@ -58,7 +59,8 @@ fun StudentListRouteContent(
         onSearchChanged = { model.onEvent(StudentEvent.SearchChanged(it)) },
         onStudentClick = onStudentClick,
         onAddClick = onAddClick,
-        onSettingsClick = onSettingsClick
+        onSettingsClick = onSettingsClick,
+        onRemoteUsersClick = onRemoteUsersClick
     )
 }
 
