@@ -13,7 +13,6 @@ Repository ini berisi proyek **Student Profile Manager** untuk mata kuliah **Mob
 ## Identitas Mahasiswa
 
 * **Nama**: Fachri Reyhan
-* **NIM**: 0112523013
 * **Program Studi**: Informatika - Universitas Al Azhar Indonesia
 * **Mata Kuliah**: Mobile Programming (Semester 7)
 
