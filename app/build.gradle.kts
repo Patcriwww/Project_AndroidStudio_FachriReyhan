@@ -35,6 +35,7 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.material.icons.core)
+    implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
@@ -57,6 +58,9 @@ dependencies {
     // Networking (P8)
     implementation(libs.retrofit)
     implementation(libs.retrofit.gson.converter)
+
+    // Security (P10) - EncryptedSharedPreferences untuk token storage
+    implementation(libs.androidx.security.crypto)
 
     // Testing
     testImplementation(libs.junit)
