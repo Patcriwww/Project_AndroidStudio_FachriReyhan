@@ -1,9 +1,8 @@
 package com.example.a0112523013_fachrireyhan_p1.ui.route
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.a0112523013_fachrireyhan_p1.ui.RemoteUserDetailScreen
@@ -16,15 +15,20 @@ fun RemoteUserListRouteContent(
     onUserClick: (Int) -> Unit,
     onBack: () -> Unit
 ) {
-    val factory = remember { RemoteUserViewModelFactory() }
+    val factory = androidx.compose.runtime.remember { RemoteUserViewModelFactory() }
     val model: RemoteUserViewModel = viewModel(factory = factory)
-    val state by model.listState.collectAsStateWithLifecycle()
+
+    // collectAsStateWithLifecycle() - lifecycle-aware collection (Pertemuan 6)
+    val listState by model.listState.collectAsStateWithLifecycle()
+    val searchQuery by model.searchQuery.collectAsStateWithLifecycle()
 
     RemoteUserListScreen(
-        state = state,
-        onRetry = model::loadUsers,
+        state = listState,
+        onRetry = { model.refresh() },  // Trigger manual refresh via channel
         onUserClick = onUserClick,
-        onBack = onBack
+        onBack = onBack,
+        searchQuery = searchQuery,
+        onSearchChange = model::onSearchQueryChange
     )
 }
 
@@ -33,11 +37,11 @@ fun RemoteUserDetailRouteContent(
     userId: Int,
     onBack: () -> Unit
 ) {
-    val factory = remember { RemoteUserViewModelFactory() }
+    val factory = androidx.compose.runtime.remember { RemoteUserViewModelFactory() }
     val model: RemoteUserViewModel = viewModel(factory = factory)
     val state by model.detailState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(userId) {
+    androidx.compose.runtime.LaunchedEffect(userId) {
         model.loadUserDetail(userId)
     }
 
