@@ -1,6 +1,11 @@
 # Catatan Environment Proyek (Environment Documentation)
 
-Dokumen ini mencatat spesifikasi lingkungan pengembangan (*development environment*), konfigurasi build, serta pustaka (*dependencies*) yang digunakan pada proyek **Student Profile Manager** untuk **Pertemuan 9: Reactive Data Pipeline Challenge (Kotlin Flow, Reactive Search, Lifecycle-Aware State)**.
+Dokumen ini mencatat spesifikasi lingkungan pengembangan (*development environment*), konfigurasi build, serta pustaka (*dependencies*) yang digunakan pada proyek **Student Profile Manager** untuk **Pertemuan 7-10**:
+
+- **Pertemuan 7**: Room Database + DataStore + Navigation + CRUD Mahasiswa
+- **Pertemuan 8**: REST API + Retrofit + JSONPlaceholder + Repository Pattern
+- **Pertemuan 9**: Reactive Data Pipeline (Kotlin Flow, flatMapLatest, combine, debounce, distinctUntilChanged, catch)
+- **Pertemuan 10**: Secure Session Challenge (AuthState, AuthRepository, AuthViewModel, Navigation Guard, Logout)
 
 ---
 
@@ -11,6 +16,7 @@ Dokumen ini mencatat spesifikasi lingkungan pengembangan (*development environme
 | **Nama Proyek** | `0112523013_FachriReyhan_P1` |
 | **Application ID / Package** | `com.example.a0112523013_fachrireyhan_p1` |
 | **Versi Aplikasi** | `4.0` (`versionCode = 4`, `versionName = "4.0"`) |
+| **Fitur Terbaru (P10)** | AuthState (Sealed), AuthRepository (EncryptedSharedPreferences), AuthViewModel (StateFlow), Navigation Guard (AuthGate), Logout, Session Expiry Simulation |
 | **Mata Kuliah** | Mobile Programming (Semester 7) |
 | **Bahasa Pemrograman** | Kotlin `2.2.10` |
 | **UI Framework** | Jetpack Compose (Declarative UI) |
@@ -49,21 +55,26 @@ Dokumen ini mencatat spesifikasi lingkungan pengembangan (*development environme
 * **UI Tooling & Preview**: `androidx.compose.ui:ui-tooling-preview` (dikelola BOM)
 
 ### Navigation & Architecture
-* **Navigation Compose**: `2.9.8` (`androidx.navigation:navigation-compose:2.9.8`)
-* **Lifecycle ViewModel Compose**: `2.9.4` (`androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4`)
-* **Lifecycle Runtime Compose**: `2.9.4` (`androidx.lifecycle:lifecycle-runtime-compose:2.9.4`)
+* **Navigation Compose**: `2.10.2` (`androidx.navigation:navigation-compose:2.10.2`)
+* **Lifecycle ViewModel Compose**: `2.11.1` (`androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1`)
+* **Lifecycle Runtime Compose**: `2.11.1` (`androidx.lifecycle:lifecycle-runtime-compose:2.11.1`)
 * **Kotlinx Serialization JSON**: `1.9.0` (`org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0`)
 
 ### Local Persistence (Fondasi Pertemuan 7)
 * **Room Runtime & KTX**: `2.8.5` (`androidx.room:room-runtime:2.8.5`, `androidx.room:room-ktx:2.8.5`)
 * **Room Compiler (KSP)**: `2.8.5` (`androidx.room:room-compiler:2.8.5`)
-* **Preferences DataStore**: `1.2.1` (`androidx.datastore:datastore-preferences:1.2.1`)
+* **Preferences DataStore**: `1.3.0` (`androidx.datastore:datastore-preferences:1.3.0`)
 
 ### Networking & REST API (Fondasi Pertemuan 8)
 * **Retrofit**: `3.0.0` (`com.squareup.retrofit2:retrofit:3.0.0`)
 * **Gson Converter**: `3.0.0` (`com.squareup.retrofit2:converter-gson:3.0.0`)
 * **Permission Manifest**: `<uses-permission android:name="android.permission.INTERNET" />` pada `AndroidManifest.xml`
 * **Base URL Latihan**: `https://jsonplaceholder.typicode.com/` (endpoint `users` dan `users/{id}`)
+
+### Security & Authentication (Pertemuan 10)
+* **EncryptedSharedPreferences**: `1.1.0-alpha06` (`androidx.security:security-crypto:1.1.0-alpha06`)
+* **Key Management**: `MasterKeys.AES256_GCM_SPEC` untuk enkripsi token/session
+* **Storage**: EncryptedSharedPreferences dengan AES256-SIV (key) + AES256-GCM (value)
 
 ### Testing Frameworks
 * **JUnit**: `4.13.2`
@@ -159,3 +170,18 @@ Jalankan melalui *Gradle Wrapper* (`./gradlew` di macOS/Linux atau `.\gradlew.ba
 8. **Rotation Survival**: Putar layar di setiap state (Loading, Success, Error, Search); pastikan state terjaga via stateIn(WhileSubscribed).
 9. **Detail Navigation**: Buka detail user, kembali; pastikan search query dan posisi scroll terjaga.
 10. **Empty Search Result**: Ketik query tidak cocok; pastikan Empty state tampil dengan tombol Muat Ulang.
+
+---
+
+## Checklist Verifikasi Pengujian (Pertemuan 10 - Secure Session Challenge)
+
+1. **Cold Start Session Check**: Buka app setelah login; pastikan langsung ke StudentList (SignedIn) tanpa AuthScreen.
+2. **Sign In Flow**: Masukkan email/password valid; pastikan loading → SignedIn → redirect ke MainGraph.
+3. **Sign In Validation**: Email invalid / password < 6 char; pastikan Error state inline.
+4. **Sign Out**: Klik logout icon di TopAppBar; pastikan redirect ke AuthScreen (SignedOut).
+5. **Protected Route Guard**: Saat SignedOut, coba navigate ke `main/student_list` via deep-link; pastikan redirect ke AuthScreen.
+6. **Session Expiry Simulation**: Gunakan `simulateExpiredSession()` (via debug); pastikan app coba refresh token sekali, gagal → SignedOut tanpa loop.
+7. **Token Security**: Buka Logcat / Layout Inspector; pastikan token/secret TIDAK terlihat di UI, tidak di-log.
+8. **Rotation During Auth**: Putar layar di AuthScreen (Loading/Error/SignedOut); pastikan state terjaga.
+9. **Encrypted Storage Verification**: Cek SharedPreferences XML (via Device File Explorer); pastikan token terenkripsi (tidak plain text).
+10. **Navigation Graph Separation**: Verifikasi `AuthGraph` (SignedOut) dan `MainGraph` (SignedIn) terpisah di `AppNavHost.kt`.
