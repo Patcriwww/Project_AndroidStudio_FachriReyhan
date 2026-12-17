@@ -6,7 +6,7 @@
 [![Material 3](https://img.shields.io/badge/Design-Material%203-757575.svg?style=flat&logo=materialdesign)](https://m3.material.io)
 [![Architecture](https://img.shields.io/badge/Architecture-MVVM_--_UDF_--_Clean-blue.svg?style=flat)](https://developer.android.com/topic/architecture)
 
-Repository ini berisi proyek **Student Profile Manager** untuk mata kuliah **Mobile Programming (Semester 7)**. Pada **Tugas Pertemuan 8: Remote Data Challenge**, aplikasi dikembangkan untuk mengambil data dari **REST API** menggunakan **Retrofit** dan **Gson Converter**, melengkapi penyimpanan lokal **Room Database** dan **Preferences DataStore** dari pertemuan sebelumnya.
+Repository ini berisi proyek **Student Profile Manager** untuk mata kuliah **Mobile Programming (Semester 7)**. Pada **Tugas Pertemuan 9: Reactive Data Pipeline Challenge**, arsitektur data layer dari Pertemuan 8 diperluas dengan **Kotlin Flow** untuk pipeline reaktif, pencarian real-time tanpa tombol submit, dan manajemen state lifecycle-aware.
 
 ---
 
@@ -18,41 +18,46 @@ Repository ini berisi proyek **Student Profile Manager** untuk mata kuliah **Mob
 
 ---
 
-## Fitur Utama Pertemuan 8 (REST API & Retrofit)
+## Fitur Utama Pertemuan 9 (Reactive Data Pipeline)
 
-Selain fitur CRUD lokal (Room) dan pengaturan tema/urutan (DataStore) dari Pertemuan 7, fokus Pertemuan 8 mencakup pengambilan data jarak jauh dari REST API publik **JSONPlaceholder** (`https://jsonplaceholder.typicode.com/`):
+Refactor pada project Pertemuan 8 (tidak membuat project baru) dengan penambahan:
 
-1. **Daftar Data Remote (`LazyColumn`)**:
-   - Mengambil minimal 10 data dari endpoint `GET /users` (mengembalikan 10 data user).
-   - Menampilkan daftar item menggunakan `LazyColumn` dengan `key` unik per ID.
-2. **Manajemen State UI (`UiState`)**:
-   - **Loading**: Menampilkan indikator progres saat permintaan jaringan berlangsung.
-   - **Success**: Menampilkan daftar data dari API.
-   - **Empty**: Menampilkan informasi ketika respons API kosong.
-   - **Error**: Menampilkan pesan kesalahan yang jelas tanpa membuat aplikasi berhenti paksa (*crash*) saat koneksi gagal atau endpoint salah.
-   - **Retry**: Menyediakan tombol muat ulang untuk mencoba permintaan ulang saat koneksi kembali tersedia.
-3. **Layar Detail Berdasarkan ID**:
-   - Mengambil detail user berdasarkan ID melalui endpoint `GET /users/{id}`.
-   - Menampilkan informasi lengkap (nama, username, email, telepon, website, alamat, dan perusahaan) serta mendukung state Loading, Error, dan Retry.
+1. **Repository dengan Flow**:
+   - Minimal 1 suspend function (`getUsers()`) dan 1 Flow (`getUsersFlow()`).
+   - Operator `catch` pada Flow untuk menangani error jaringan tanpa crash.
+2. **ViewModel Reactive Pipeline**:
+   - Menggunakan `viewModelScope` dan mengekspor `StateFlow` read-only.
+   - Pipeline Flow dengan minimal 3 operator: `flatMapLatest`, `combine`, `debounce(300ms)`, `distinctUntilChanged`, `catch`.
+   - Trigger manual refresh via Channel.
+   - `stateIn(SharingStarted.WhileSubscribed())` untuk hot StateFlow lifecycle-aware.
+3. **Pencarian Reaktif (Reactive Search)**:
+   - `TextField` (`OutlinedTextField`) update real-time tanpa tombol Submit.
+   - Debounce 300ms dan distinctUntilChanged untuk menghindari filter berulang.
+   - Clear button (X) muncul saat ada teks.
+4. **UI Lifecycle-Aware**:
+   - `collectAsStateWithLifecycle()` di Composable Route.
+   - Tetap menangani Loading, Error, Retry, Empty state.
 
 ---
 
-## Arsitektur Data Layer
+## Arsitektur Data Layer (Pertemuan 9)
 
 ```text
-Compose UI (LazyColumn, Detail Screen, Loading/Empty/Error/Retry)
-   |  event / ^ state (collectAsStateWithLifecycle)
-ViewModel (StateFlow<UiState>)
-   |
-Repository
-   ├── Remote Data Source (Retrofit + Gson Converter) -> JSONPlaceholder REST API
-   └── Local Data Source (Room Database + Preferences DataStore)
+Compose UI (LazyColumn, Detail Screen, SearchBar, Loading/Empty/Error/Retry)
+    |  event / ^ state (collectAsStateWithLifecycle)
+ViewModel (StateFlow<UiState>, StateFlow<String> searchQuery, Channel<Unit> refresh)
+    |  flatMapLatest + combine + debounce + distinctUntilChanged + catch
+Repository (getUsersFlow: Flow<List<RemoteUserDto>>)
+    |  flowOn(Dispatchers.IO) + catch
+Remote Data Source (Retrofit + Gson Converter) -> JSONPlaceholder REST API
+    |
+Local Data Source (Room Database + Preferences DataStore)
 ```
 
 1. **DTO & Retrofit Service**: DTO memetakan struktur JSON ke Kotlin data class; interface Retrofit mendeklarasikan endpoint `@GET("users")` dan `@GET("users/{id}")` menggunakan `suspend fun`.
 2. **Network Client**: Instance Retrofit dikonfigurasi dengan `BASE_URL` berakhiran `/` dan `GsonConverterFactory`.
-3. **Repository**: Menjadi satu-satunya entry point data layer agar ViewModel tidak bergantung langsung pada detail HTTP atau Retrofit builder.
-4. **ViewModel & StateFlow**: Menjalankan pemanggilan `Repository` di dalam `viewModelScope` dengan blok `try-catch` untuk memetakan hasil ke `Loading`, `Success`, `Empty`, atau `Error`.
+3. **Repository**: Menjadi satu-satunya entry point data layer agar ViewModel tidak bergantung langsung pada detail HTTP atau Retrofit builder. Menyediakan suspend function dan Flow.
+4. **ViewModel & StateFlow**: Menjalankan pemanggilan `Repository` di dalam `viewModelScope`. Pipeline reaktif menggunakan operator Flow untuk filter, debounce, combine, dan error handling. State diekspos sebagai `StateFlow` read-only via `stateIn`.
 
 ---
 
@@ -63,8 +68,9 @@ Repository
 | **Bahasa Pemrograman** | Kotlin `2.2.10` |
 | **UI Framework** | Jetpack Compose (BOM `2026.02.01`) |
 | **Design System** | Material Design 3 (`androidx.compose.material3`) |
-| **Arsitektur Aplikasi** | MVVM + UDF + Repository |
+| **Arsitektur Aplikasi** | MVVM + UDF + Repository (Remote & Local) |
 | **Networking (P8)** | Retrofit `3.0.0`, Converter Gson `3.0.0` |
+| **Reactive Pipeline (P9)** | Kotlinx Coroutines Flow (`flatMapLatest`, `combine`, `debounce`, `distinctUntilChanged`, `catch`) |
 | **Endpoint Latihan** | JSONPlaceholder (`https://jsonplaceholder.typicode.com/`) |
 | **Navigasi** | Navigation Compose `2.9.8` Type-Safe (`AppRoutes.kt`, `AppNavHost.kt`) |
 | **State Management** | ViewModel, StateFlow, `collectAsStateWithLifecycle()` |
@@ -77,7 +83,7 @@ Repository
 
 ---
 
-## Cara Menjalankan & Skenario Pengujian (Pertemuan 8)
+## Cara Menjalankan & Skenario Pengujian (Pertemuan 9)
 
 1. **Clone dan Buka Proyek**:
    ```bash
@@ -93,11 +99,16 @@ Repository
    ```
 
 3. **Skenario Pengujian Wajib (Emulator / Perangkat)**:
-   - **Normal**: Buka layar data remote dengan koneksi internet aktif; pastikan minimal 10 data tampil dan detail per ID dapat dibuka.
-   - **Tanpa Internet (Offline)**: Nonaktifkan Wi-Fi dan data seluler (atau aktifkan Airplane Mode), lalu muat ulang data; pastikan aplikasi tidak crash dan menampilkan state Error.
-   - **Endpoint Salah**: Uji dengan path endpoint yang tidak valid; pastikan aplikasi menangani HTTP error dengan menampilkan state Error.
-   - **Retry**: Aktifkan kembali koneksi internet, tekan tombol Retry, dan pastikan data termuat kembali.
-   - **Rotasi Layar**: Ubah orientasi layar dan pastikan state UI tetap dipertahankan oleh ViewModel.
+
+   **Pertemuan 9 (Reactive Pipeline)**:
+   - **Reactive Search**: Ketik di search bar; pastikan list filter real-time tanpa tekan enter (debounce 300ms).
+   - **Clear Search**: Ketik teks lalu klik tombol X; pastikan list kembali ke seluruh data.
+   - **Rapid Typing**: Ketik cepat lalu hapus; pastikan hanya query final yang diproses (distinctUntilChanged).
+   - **Manual Refresh**: Klik icon refresh di TopAppBar; pastikan re-fetch network via flatMapLatest.
+   - **Offline Error Handling**: Matikan internet, klik refresh; pastikan Error state via catch operator.
+   - **Recovery**: Nyalakan internet, klik Coba Lagi; pastikan Success state.
+   - **Rotation State Survival**: Putar layar saat Loading / Success / Error / Search; pastikan state terjaga.
+   - **Navigate Detail & Back**: Buka detail user, kembali ke list; pastikan search query dan posisi scroll terjaga.
 
 ---
 
