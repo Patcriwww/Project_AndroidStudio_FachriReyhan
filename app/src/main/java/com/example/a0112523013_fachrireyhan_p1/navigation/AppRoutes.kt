@@ -2,9 +2,32 @@ package com.example.a0112523013_fachrireyhan_p1.navigation
 
 import kotlinx.serialization.Serializable
 
-@Serializable data object StudentListRoute
-@Serializable data class StudentDetailRoute(val studentId: Int)
-@Serializable data class StudentFormRoute(val studentId: Int = 0)
-@Serializable data object StudentSettingsRoute
-@Serializable data object RemoteUserListRoute
-@Serializable data class RemoteUserDetailRoute(val userId: Int)
+/** AuthGraph routes (SignedOut) */
+sealed interface AuthRoute {
+    @Serializable
+    data object AuthScreen : AuthRoute
+}
+
+/** MainGraph routes (SignedIn - Protected) */
+sealed interface MainRoute {
+    @Serializable
+    data object StudentListRoute : MainRoute
+    @Serializable
+    data class StudentDetailRoute(val studentId: Int) : MainRoute
+    @Serializable
+    data class StudentFormRoute(val studentId: Int = 0) : MainRoute
+    @Serializable
+    data object StudentSettingsRoute : MainRoute
+    @Serializable
+    data object RemoteUserListRoute : MainRoute
+    @Serializable
+    data class RemoteUserDetailRoute(val userId: Int) : MainRoute
+}
+
+/** Root route untuk AuthGate switching */
+sealed interface RootRoute {
+    @Serializable
+    data object AuthGraph : RootRoute
+    @Serializable
+    data object MainGraph : RootRoute
+}
