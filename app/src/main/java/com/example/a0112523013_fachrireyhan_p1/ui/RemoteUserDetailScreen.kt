@@ -41,7 +41,7 @@ fun RemoteUserDetailScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Detail Remote User") },
+                title = { Text("Detail User REST API") },
                 navigationIcon = {
                     TextButton(onClick = onBack) { Text("‹ Kembali") }
                 }

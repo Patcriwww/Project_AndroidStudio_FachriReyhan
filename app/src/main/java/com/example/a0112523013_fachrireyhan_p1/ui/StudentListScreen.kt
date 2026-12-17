@@ -21,15 +21,13 @@ fun StudentListScreen(
     onSearchChanged: (String) -> Unit,
     onStudentClick: (Int) -> Unit,
     onAddClick: () -> Unit,
-    onSettingsClick: () -> Unit,
-    onRemoteUsersClick: () -> Unit
+    onSettingsClick: () -> Unit
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = { CenterAlignedTopAppBar(
             title = { Text("Daftar Mahasiswa") },
             actions = {
-                TextButton(onClick = onRemoteUsersClick) { Text("Remote") }
                 TextButton(onClick = onSettingsClick) { Text("Pengaturan") }
             }
         ) },
@@ -111,6 +109,7 @@ private fun StudentListItem(student: Student, onClick: () -> Unit) {
         }
     }
 }
+
 
 
 

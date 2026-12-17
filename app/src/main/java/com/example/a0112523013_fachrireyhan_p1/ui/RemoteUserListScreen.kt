@@ -46,7 +46,7 @@ fun RemoteUserListScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Remote Users (API)") },
+                title = { Text("User dari REST API") },
                 navigationIcon = {
                     TextButton(onClick = onBack) { Text("‹ Kembali") }
                 },
@@ -66,7 +66,7 @@ fun RemoteUserListScreen(
                     ) {
                         CircularProgressIndicator()
                         Spacer(Modifier.height(12.dp))
-                        Text("Memuat data dari REST API...")
+                        Text("Memuat profil mahasiswa dari server...")
                     }
                 }
 
@@ -114,7 +114,7 @@ fun RemoteUserListScreen(
                 is RemoteUserListUiState.Success -> {
                     Column(Modifier.fillMaxSize()) {
                         Text(
-                            "${state.users.size} pengguna • JSONPlaceholder REST API",
+                            "${state.users.size} profil • Data REST API",
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                         )

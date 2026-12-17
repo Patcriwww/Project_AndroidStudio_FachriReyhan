@@ -60,6 +60,7 @@ fun StudentAppNavHost(
         composable<StudentSettingsRoute> {
             StudentSettingsRouteContent(
                 model = model,
+                onRemoteUsersClick = { navController.navigate(RemoteUserListRoute) },
                 onBack = { navController.popBackStack() }
             )
         }

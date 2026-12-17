@@ -8,6 +8,13 @@ sealed interface RemoteUserListUiState {
     data class Success(val users: List<RemoteUserDto>) : RemoteUserListUiState
     data object Empty : RemoteUserListUiState
     data class Error(val message: String) : RemoteUserListUiState
+
+    /** Factory method: convert List<RemoteUserDto> ke UI State yang sesuai.
+     *  Digunakan di reactive pipeline ViewModel (map operator). */
+    companion object {
+        fun from(users: List<RemoteUserDto>): RemoteUserListUiState =
+            if (users.isEmpty()) Empty else Success(users)
+    }
 }
 
 /** State UI untuk detail user berdasarkan ID dari REST API. */

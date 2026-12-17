@@ -18,6 +18,7 @@ fun StudentSettingsScreen(
     state: UserSettings,
     onDarkModeChange: (Boolean) -> Unit,
     onSortOrderChange: (StudentSortOrder) -> Unit,
+    onRemoteUsersClick: () -> Unit,
     onBack: () -> Unit
 ) {
     Scaffold(
@@ -45,6 +46,14 @@ fun StudentSettingsScreen(
                         Text("Tema disimpan secara lokal di DataStore")
                     }
                     Switch(checked = state.darkMode, onCheckedChange = onDarkModeChange)
+                }
+            }
+            Card {
+                Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                    Text("Data dari REST API", style = MaterialTheme.typography.titleMedium)
+                    Text("Menampilkan 10 user latihan dari JSONPlaceholder")
+                    Spacer(Modifier.height(8.dp))
+                    Button(onClick = onRemoteUsersClick) { Text("Buka User REST API") }
                 }
             }
             Card {

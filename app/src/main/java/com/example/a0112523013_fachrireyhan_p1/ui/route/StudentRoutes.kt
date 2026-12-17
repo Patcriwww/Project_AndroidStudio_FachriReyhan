@@ -59,8 +59,7 @@ fun StudentListRouteContent(
         onSearchChanged = { model.onEvent(StudentEvent.SearchChanged(it)) },
         onStudentClick = onStudentClick,
         onAddClick = onAddClick,
-        onSettingsClick = onSettingsClick,
-        onRemoteUsersClick = onRemoteUsersClick
+        onSettingsClick = onSettingsClick
     )
 }
 
@@ -136,12 +135,17 @@ fun StudentFormRouteContent(
 }
 
 @Composable
-fun StudentSettingsRouteContent(model: StudentViewModel, onBack: () -> Unit) {
+fun StudentSettingsRouteContent(
+    model: StudentViewModel,
+    onRemoteUsersClick: () -> Unit,
+    onBack: () -> Unit
+) {
     val state by model.uiState.collectAsStateWithLifecycle()
     StudentSettingsScreen(
         state = state.settings,
         onDarkModeChange = { model.onEvent(StudentEvent.DarkModeChanged(it)) },
         onSortOrderChange = { model.onEvent(StudentEvent.SortOrderChanged(it)) },
+        onRemoteUsersClick = onRemoteUsersClick,
         onBack = onBack
     )
 }
