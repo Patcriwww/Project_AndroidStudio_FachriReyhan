@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Logout
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,13 +23,17 @@ fun StudentListScreen(
     onSearchChanged: (String) -> Unit,
     onStudentClick: (Int) -> Unit,
     onAddClick: () -> Unit,
-    onSettingsClick: () -> Unit
+    onSettingsClick: () -> Unit,
+    onLogout: () -> Unit
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = { CenterAlignedTopAppBar(
             title = { Text("Daftar Mahasiswa") },
             actions = {
+                IconButton(onClick = onLogout) {
+                    Icon(Icons.Filled.Logout, contentDescription = "Keluar")
+                }
                 TextButton(onClick = onSettingsClick) { Text("Pengaturan") }
             }
         ) },

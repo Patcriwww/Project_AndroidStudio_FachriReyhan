@@ -25,7 +25,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
-import com.example.a0112523013_fachrireyhan_p1.navigation.StudentAppNavHost
+import com.example.a0112523013_fachrireyhan_p1.data.auth.AuthRepository
+import com.example.a0112523013_fachrireyhan_p1.navigation.AppNavHost
 import com.example.a0112523013_fachrireyhan_p1.viewmodel.StudentViewModel
 import com.example.a0112523013_fachrireyhan_p1.viewmodel.StudentViewModelFactory
 import kotlinx.coroutines.launch
@@ -49,6 +50,9 @@ fun StudentProfileApp() {
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    
+    // AuthRepository for session management
+    val authRepository = remember(context) { AuthRepository(context) }
 
     MaterialTheme(
         colorScheme = if (state.settings.darkMode) darkColorScheme(
@@ -56,9 +60,10 @@ fun StudentProfileApp() {
         ) else lightColorScheme(primary = NavyPrimary)
     ) {
         Box(Modifier.fillMaxSize()) {
-            StudentAppNavHost(
+            AppNavHost(
                 navController = navController,
-                model = model,
+                studentViewModel = model,
+                authRepository = authRepository,
                 onFeedback = { message ->
                     scope.launch {
                         snackbarHostState.showSnackbar(
