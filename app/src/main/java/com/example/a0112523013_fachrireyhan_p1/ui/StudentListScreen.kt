@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,7 +16,6 @@ import androidx.compose.ui.unit.dp
 import com.example.a0112523013_fachrireyhan_p1.data.Student
 import com.example.a0112523013_fachrireyhan_p1.state.StudentListUiState
 
-/** Stateless UI: hanya menerima state dan callback, tanpa ViewModel/NavController. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StudentListScreen(
@@ -24,6 +24,7 @@ fun StudentListScreen(
     onStudentClick: (Int) -> Unit,
     onAddClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onLocationClick: () -> Unit,
     onLogout: () -> Unit
 ) {
     Scaffold(
@@ -31,6 +32,9 @@ fun StudentListScreen(
         topBar = { CenterAlignedTopAppBar(
             title = { Text("Daftar Mahasiswa") },
             actions = {
+                IconButton(onClick = onLocationClick) {
+                    Icon(Icons.Default.MyLocation, contentDescription = "Lokasi Saya")
+                }
                 IconButton(onClick = onLogout) {
                     Icon(Icons.Filled.Logout, contentDescription = "Keluar")
                 }

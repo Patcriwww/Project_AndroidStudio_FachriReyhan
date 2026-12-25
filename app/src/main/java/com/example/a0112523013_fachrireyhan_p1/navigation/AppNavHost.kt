@@ -8,13 +8,17 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.a0112523013_fachrireyhan_p1.data.auth.AuthRepository
 import com.example.a0112523013_fachrireyhan_p1.data.auth.AuthState
+import com.example.a0112523013_fachrireyhan_p1.data.location.LocationRepository
 import com.example.a0112523013_fachrireyhan_p1.ui.auth.AuthNavHost
 import com.example.a0112523013_fachrireyhan_p1.ui.auth.AuthRoute
 import com.example.a0112523013_fachrireyhan_p1.ui.auth.navigateToAuthScreen
 import com.example.a0112523013_fachrireyhan_p1.ui.auth.navigateToMainGraph
+import com.example.a0112523013_fachrireyhan_p1.ui.location.LocationNavHost
+import com.example.a0112523013_fachrireyhan_p1.ui.location.LocationRoute
 import com.example.a0112523013_fachrireyhan_p1.ui.route.RemoteUserDetailRouteContent
 import com.example.a0112523013_fachrireyhan_p1.ui.route.RemoteUserListRouteContent
 import com.example.a0112523013_fachrireyhan_p1.ui.route.StudentDetailRouteContent
@@ -25,15 +29,12 @@ import com.example.a0112523013_fachrireyhan_p1.viewmodel.AuthViewModel
 import com.example.a0112523013_fachrireyhan_p1.viewmodel.AuthViewModelFactory
 import com.example.a0112523013_fachrireyhan_p1.viewmodel.StudentViewModel
 
-/** Root NavHost dengan AuthGate: switch AuthGraph ↔ MainGraph berdasarkan AuthState.
- *  AuthGraph (SignedOut): AuthScreen
- *  MainGraph (SignedIn): StudentList, StudentDetail, StudentForm, Settings, RemoteUserList, RemoteUserDetail
- *  Protected routes tidak dapat diakses saat SignedOut. */
 @Composable
 fun AppNavHost(
     navController: NavHostController,
     studentViewModel: StudentViewModel,
     authRepository: AuthRepository,
+    locationRepository: LocationRepository,
     onFeedback: (String) -> Unit
 ) {
     val authViewModelFactory = androidx.compose.runtime.remember { AuthViewModelFactory(authRepository) }
@@ -52,10 +53,14 @@ fun AppNavHost(
             if (authState is AuthState.SignedIn) {
                 // Redirect ke MainGraph jika sudah login
                 androidx.compose.runtime.LaunchedEffect(authState) {
-                    navController.navigateToMainGraph()
+                    navController.navigate(RootRoute.MainGraph) {
+                        popUpTo<RootRoute.AuthGraph> { inclusive = true }
+                        launchSingleTop = true
+                    }
                 }
             }
-            AuthNavHost(navController, authRepository)
+            val authNavController = rememberNavController()
+            AuthNavHost(authNavController, authRepository)
         }
 
         // MainGraph - SignedIn state (Protected)
@@ -63,20 +68,24 @@ fun AppNavHost(
             if (authState is AuthState.SignedOut || authState is AuthState.Error) {
                 // Redirect ke AuthGraph jika session expired/error
                 androidx.compose.runtime.LaunchedEffect(authState) {
-                    navController.navigateToAuthScreen()
+                    navController.navigate(RootRoute.AuthGraph) {
+                        popUpTo<RootRoute.MainGraph> { inclusive = true }
+                        launchSingleTop = true
+                    }
                 }
             }
-            MainNavHost(navController, studentViewModel, authViewModel, onFeedback)
+            val mainNavController = rememberNavController()
+            MainNavHost(mainNavController, studentViewModel, authViewModel, locationRepository, onFeedback)
         }
     }
 }
 
-/** MainNavHost: semua protected routes di dalam MainGraph */
 @Composable
 fun MainNavHost(
     navController: NavHostController,
     studentViewModel: StudentViewModel,
     authViewModel: AuthViewModel,
+    locationRepository: LocationRepository,
     onFeedback: (String) -> Unit
 ) {
     NavHost(navController, startDestination = MainRoute.StudentListRoute) {
@@ -87,6 +96,7 @@ fun MainNavHost(
                 onAddClick = { navController.navigate(MainRoute.StudentFormRoute()) },
                 onSettingsClick = { navController.navigate(MainRoute.StudentSettingsRoute) },
                 onRemoteUsersClick = { navController.navigate(MainRoute.RemoteUserListRoute) },
+                onLocationClick = { navController.navigate(MainRoute.LocationScreenRoute) },
                 onLogout = { authViewModel.signOut() }
             )
         }
@@ -122,6 +132,7 @@ fun MainNavHost(
             StudentSettingsRouteContent(
                 model = studentViewModel,
                 onRemoteUsersClick = { navController.navigate(MainRoute.RemoteUserListRoute) },
+                onLocationClick = { navController.navigate(MainRoute.LocationScreenRoute) },
                 onBack = { navController.popBackStack() }
             )
         }
@@ -135,6 +146,14 @@ fun MainNavHost(
             val userId = entry.toRoute<MainRoute.RemoteUserDetailRoute>().userId
             RemoteUserDetailRouteContent(
                 userId = userId,
+                onBack = { navController.popBackStack() }
+            )
+        }
+        composable<MainRoute.LocationScreenRoute> {
+            val locationNavController = rememberNavController()
+            LocationNavHost(
+                navController = locationNavController,
+                locationRepository = locationRepository,
                 onBack = { navController.popBackStack() }
             )
         }

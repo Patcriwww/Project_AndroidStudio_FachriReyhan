@@ -11,7 +11,6 @@ import androidx.compose.ui.unit.dp
 import com.example.a0112523013_fachrireyhan_p1.data.preferences.StudentSortOrder
 import com.example.a0112523013_fachrireyhan_p1.data.preferences.UserSettings
 
-/** UI tidak membaca DataStore langsung; hanya menerima state dan callback. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StudentSettingsScreen(
@@ -19,6 +18,7 @@ fun StudentSettingsScreen(
     onDarkModeChange: (Boolean) -> Unit,
     onSortOrderChange: (StudentSortOrder) -> Unit,
     onRemoteUsersClick: () -> Unit,
+    onLocationClick: () -> Unit,
     onBack: () -> Unit
 ) {
     Scaffold(
@@ -54,6 +54,14 @@ fun StudentSettingsScreen(
                     Text("Menampilkan 10 user latihan dari JSONPlaceholder")
                     Spacer(Modifier.height(8.dp))
                     Button(onClick = onRemoteUsersClick) { Text("Buka User REST API") }
+                }
+            }
+            Card {
+                Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                    Text("Lokasi Device", style = MaterialTheme.typography.titleMedium)
+                    Text("Dapatkan estimasi lokasi (ACCESS_COARSE_LOCATION, one-shot)")
+                    Spacer(Modifier.height(8.dp))
+                    Button(onClick = onLocationClick) { Text("Buka Lokasi Saya") }
                 }
             }
             Card {

@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import com.example.a0112523013_fachrireyhan_p1.data.auth.AuthRepository
+import com.example.a0112523013_fachrireyhan_p1.data.location.LocationRepository
 import com.example.a0112523013_fachrireyhan_p1.navigation.AppNavHost
 import com.example.a0112523013_fachrireyhan_p1.viewmodel.StudentViewModel
 import com.example.a0112523013_fachrireyhan_p1.viewmodel.StudentViewModelFactory
@@ -53,6 +54,8 @@ fun StudentProfileApp() {
     
     // AuthRepository for session management
     val authRepository = remember(context) { AuthRepository(context) }
+    // LocationRepository for device location (P11)
+    val locationRepository = remember(context) { LocationRepository(context) }
 
     MaterialTheme(
         colorScheme = if (state.settings.darkMode) darkColorScheme(
@@ -64,6 +67,7 @@ fun StudentProfileApp() {
                 navController = navController,
                 studentViewModel = model,
                 authRepository = authRepository,
+                locationRepository = locationRepository,
                 onFeedback = { message ->
                     scope.launch {
                         snackbarHostState.showSnackbar(

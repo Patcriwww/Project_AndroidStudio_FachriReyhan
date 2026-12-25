@@ -31,6 +31,7 @@ fun StudentListRouteContent(
     onAddClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onRemoteUsersClick: () -> Unit,
+    onLocationClick: () -> Unit,
     onLogout: () -> Unit
 ) {
     val state by model.uiState.collectAsStateWithLifecycle()
@@ -61,6 +62,7 @@ fun StudentListRouteContent(
         onStudentClick = onStudentClick,
         onAddClick = onAddClick,
         onSettingsClick = onSettingsClick,
+        onLocationClick = onLocationClick,
         onLogout = onLogout
     )
 }
@@ -140,6 +142,7 @@ fun StudentFormRouteContent(
 fun StudentSettingsRouteContent(
     model: StudentViewModel,
     onRemoteUsersClick: () -> Unit,
+    onLocationClick: () -> Unit,
     onBack: () -> Unit
 ) {
     val state by model.uiState.collectAsStateWithLifecycle()
@@ -148,6 +151,7 @@ fun StudentSettingsRouteContent(
         onDarkModeChange = { model.onEvent(StudentEvent.DarkModeChanged(it)) },
         onSortOrderChange = { model.onEvent(StudentEvent.SortOrderChanged(it)) },
         onRemoteUsersClick = onRemoteUsersClick,
+        onLocationClick = onLocationClick,
         onBack = onBack
     )
 }
