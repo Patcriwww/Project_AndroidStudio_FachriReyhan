@@ -55,12 +55,15 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.datastore.preferences)
 
-    // Networking (P8)
+    // Networking
     implementation(libs.retrofit)
     implementation(libs.retrofit.gson.converter)
 
     // Security (P10) - EncryptedSharedPreferences untuk token storage
     implementation(libs.androidx.security.crypto)
+
+    // Location (P11) - FusedLocationProviderClient, getCurrentLocation()
+    implementation(libs.google.play.services.location)
 
     // Testing
     testImplementation(libs.junit)
